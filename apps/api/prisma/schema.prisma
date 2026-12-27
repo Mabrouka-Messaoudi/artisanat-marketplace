@@ -1,0 +1,49 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  ARTISAN
+  CUSTOMER
+}
+
+model User {
+  id           String          @id @default(uuid(7)) @db.Uuid
+  phone        String          @unique
+  email        String?         @unique
+  passwordHash String
+  fullName     String
+  role         Role            @default(CUSTOMER)
+  isActive     Boolean         @default(true)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  artisan      ArtisanProfile?
+  sessions     Session[]
+}
+
+model ArtisanProfile {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  userId      String   @unique @db.Uuid
+  user        User     @relation(fields: [userId], references: [id])
+  displayName String
+  region      String
+  bio         String?
+  createdAt   DateTime @default(now())
+}
+
+model Session {
+  tokenHash String   @id
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
